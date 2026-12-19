@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#79d9f5"><title>Balon Pintar</title>
+<style>
+:root{--ink:#18365b;--pink:#ff6fae;--yellow:#ffd45b;--blue:#58b9f4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+body{background:linear-gradient(#83dafa 0%,#b9f0ff 58%,#a9e8a5 58%,#79cf83 100%)}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.cloud{position:absolute;width:150px;height:44px;background:#ffffffa8;border-radius:60px;filter:blur(.2px);top:12%;left:-170px;animation:cloud 38s linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}.cloud:before{width:65px;height:65px;left:22px;top:-30px}.cloud:after{width:82px;height:82px;right:20px;top:-42px}
+.cloud.c2{top:29%;animation-duration:52s;animation-delay:-20s;transform:scale(.7)}
+@keyframes cloud{to{left:110%}}
+.grass{position:absolute;bottom:-25px;left:-5%;width:110%;height:110px;background:linear-gradient(#85dc76,#51b96b);border-radius:50% 50% 0 0}
+#app{position:relative;z-index:1;height:100%;max-width:900px;margin:auto;padding:clamp(10px,2.5vw,22px);display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:1000;font-size:clamp(21px,5vw,34px);letter-spacing:-1px;color:#fff;text-shadow:0 3px 0 #3987b8,0 5px 9px #27628b66}
+.logo{width:43px;height:48px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 30% 23%,#fff 0 5%,#ff8ab7 18%,#f34c91 70%,#ba286b);box-shadow:inset -5px -7px 10px #92265a55,0 5px 0 #bb3470;position:relative}
+.logo:after{content:"";position:absolute;bottom:-7px;left:19px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:9px solid #d43e7c}
+.top-actions{display:flex;gap:8px}.pill{border:0;border-radius:16px;background:#ffffffdf;padding:9px 13px;font-weight:900;color:#31547a;box-shadow:0 4px 0 #3e89aa44;cursor:pointer}
+.stats{display:flex;gap:8px;justify-content:center}.stat{background:#ffffffd9;border:2px solid #fff;border-radius:15px;padding:7px 14px;font-weight:900;box-shadow:0 4px 0 #3888a633}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.panel{background:#ffffffd9;border:3px solid #fff;border-radius:24px;padding:clamp(12px,2.5vw,20px);box-shadow:0 8px 0 #3988a633,0 12px 24px #225b7730}
+.mode-row{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.mode{white-space:nowrap;border:0;border-radius:14px;padding:9px 13px;background:#ffffffd9;color:#31547a;font-weight:900;box-shadow:0 3px 0 #5595aa55;cursor:pointer}
+.mode.active{background:#ffdf73;color:#704a00;box-shadow:0 3px 0 #d7a536}
+.question{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:78px}
+.question h2{font-size:clamp(19px,4.6vw,29px);line-height:1.15;margin:0;color:#24476c}
+.speaker{border:0;border-radius:50%;width:42px;height:42px;background:#fff0a8;font-size:21px;box-shadow:0 4px 0 #d6ae43;cursor:pointer;flex:none}
+#playfield{position:relative;flex:1;min-height:230px;border-radius:25px;border:3px solid #ffffffc9;background:linear-gradient(180deg,#8cddfa88,#d5f8ff77 65%,#b1ecb477);overflow:hidden;box-shadow:inset 0 0 25px #fff8,0 7px 0 #3988a633}
+.balloon{position:absolute;width:clamp(76px,17vw,112px);height:clamp(100px,22vw,142px);border:0;background:transparent;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 7px 4px #245b6533);animation:float var(--dur,4s) ease-in-out infinite alternate;transform:translate(-50%,-50%);padding:0}
+.balloon .orb{position:absolute;inset:0 0 12px;border-radius:50% 50% 46% 46%;background:radial-gradient(ellipse at 28% 20%,#ffffff 0 3%,#ffffffb8 4% 8%,transparent 20%),radial-gradient(ellipse at 35% 25%,var(--light),transparent 35%),linear-gradient(115deg,var(--shade),var(--color) 43%,var(--dark));box-shadow:inset -9px -12px 17px #0002,inset 5px 5px 12px #ffffff66,0 5px 8px #0002}
+.balloon .knot{position:absolute;bottom:6px;left:calc(50% - 7px);width:14px;height:13px;background:var(--dark);clip-path:polygon(0 0,100% 0,50% 100%)}
+.balloon .string{position:absolute;top:calc(100% - 5px);left:50%;height:35px;border-left:1.5px solid #ffffffb8;transform:rotate(3deg)}
+.balloon .symbol{position:absolute;inset:0 0 12px;display:grid;place-items:center;font-size:clamp(25px,6vw,39px);font-weight:1000;color:#ffffffed;text-shadow:0 2px 3px #0003;pointer-events:none}
+.balloon:active{filter:brightness(1.12)}
+@keyframes float{0%{translate:0 7px;rotate:-4deg}100%{translate:0 -13px;rotate:5deg}}
+.balloon.wrong{animation:shake .35s ease}
+@keyframes shake{0%,100%{translate:0 0}25%{translate:-9px 0}75%{translate:9px 0}}
+.burst{position:absolute;pointer-events:none;z-index:4;animation:burst .55s ease-out forwards;font-size:26px}
+@keyframes burst{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.4) rotate(30deg);opacity:0}}
+.feedback{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;text-align:center}
+.feedback span{font-size:clamp(22px,6vw,42px);font-weight:1000;color:#fff;text-shadow:0 3px 0 #268b67,0 5px 10px #174c5d;animation:popin .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popin{from{transform:scale(.3)}to{transform:scale(1)}}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#275274}
+.progress{height:10px;background:#ffffffa8;border-radius:20px;overflow:hidden;flex:1}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9cbd,#ffcf58);border-radius:20px;transition:width .3s}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#173c60;color:white;padding:11px 18px;border-radius:20px;font-weight:900;z-index:10;transition:.2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-height:650px){#app{gap:6px;padding:8px}.panel{padding:10px}.question{min-height:58px}.balloon{width:75px;height:98px}.balloon .string{height:20px}}
+</style></head>
+<body>
+<div id="sky"><div class="cloud"></div><div class="cloud c2"></div><div class="grass"></div></div>
+<div id="app">
+<header><div class="brand"><span class="logo"></span>BALON PINTAR</div><div class="top-actions"><button class="pill" id="soundBtn" aria-label="Suara">🔊 Suara</button><button class="pill" id="restartBtn">↻ Ulang</button></div></header>
+<div class="stats"><div class="stat">⭐ Skor: <b id="score">0</b></div><div class="stat">🏆 Level: <b id="level">1</b></div><div class="stat">🎯 Benar: <b id="correct">0</b></div></div>
+<main>
+<div class="mode-row" id="modes">
+<button class="mode active" data-mode="warna">🎨 Warna</button><button class="mode" data-mode="angka">🔢 Angka</button><button class="mode" data-mode="huruf">🔤 Huruf</button><button class="mode" data-mode="bentuk">🔷 Bentuk</button><button class="mode" data-mode="hitung">➕ Berhitung</button><button class="mode" data-mode="hewan">🐾 Hewan</button>
+</div>
+<section class="panel question"><h2 id="question">Pilih balon berwarna MERAH!</h2><button class="speaker" id="speakBtn" aria-label="Ulangi pertanyaan">🔈</button></section>
+<section id="playfield" aria-label="Area permainan"><div class="feedback" id="feedback"></div></section>
+<div class="panel footer"><span id="hint">Sentuh balon yang benar!</span><div class="progress"><i id="progress"></i></div><span id="round">1 / 10</span></div>
+</main>
+</div><div id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), field=$('playfield');
+let score=0,correct=0,round=1,mode='warna',sound=true,target=null,balls=[],busy=false,audio=null;
+const colors=[['MERAH','#ff4e69','#ff9a9a','#b91e48'],['BIRU','#398eea','#a8dcff','#174f9d'],['KUNING','#ffc928','#fff1a3','#c78a00'],['HIJAU','#40c978','#b5ffd0','#16864b'],['UNGU','#9b68e8','#e0c4ff','#6032a5'],['ORANYE','#ff923b','#ffd0a0','#bb4c13']];
+const modes={
+warna:{items:colors.map((c,i)=>({label:c[0],color:c[1],light:c[2],dark:c[3],symbol:''})),ask:x=>`Pilih balon berwarna ${x.label}!`},
+angka:{items:Array.from({length:9},(_,i)=>({label:String(i+1),symbol:String(i+1),color:colors[i%6][1],light:colors[i%6][2],dark:colors[i%6][3]})),ask:x=>`Di mana angka ${x.label}?`},
+huruf:{items:'ABCDEFGHI'.split('').map((x,i)=>({label:x,symbol:x,color:colors[i%6][1],light:colors[i%6][2],dark:colors[i%6][3]})),ask:x=>`Ayo cari huruf ${x.label}!`},
+bentuk:{items:[['LINGKARAN','●'],['BINTANG','★'],['HATI','♥'],['KOTAK','■'],['SEGITIGA','▲'],['BULAN','☾']].map((x,i)=>({label:x[0],symbol:x[1],color:colors[i][1],light:colors[i][2],dark:colors[i][3]})),ask:x=>`Pilih bentuk ${x.label}!`},
+hitung:{items:Array.from({length:9},(_,i)=>({label:String(i+1),symbol:'●'.repeat(i+1),color:colors[i%6][1],light:colors[i%6][2],dark:colors[i%6][3]})),ask:x=>`Pilih balon dengan ${x.label} titik!`},
+hewan:{items:[['KUCING','🐱'],['ANJING','🐶'],['KELINCI','🐰'],['SINGA','🦁'],['GAJAH','🐘'],['MONYET','🐵'],['PANDA','🐼'],['KATAK','🐸'],['BEBEK','🦆']].map((x,i)=>({label:x[0],symbol:x[1],color:colors[i%6][1],light:colors[i%6][2],dark:colors[i%6][3]})),ask:x=>`Cari gambar ${x.label}!`}
+};
+function tone(freq=500,dur=.12,type='sine',vol=.07){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function pop(){tone(680,.09,'sine',.08);setTimeout(()=>tone(260,.18,'triangle',.07),55)}
+function clap(){[0,90,180,280,390].forEach((t,i)=>setTimeout(()=>{tone(450+Math.random()*500,.07,'square',.035)},t))}
+function say(txt){if(!sound||!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='id-ID';u.rate=.88;u.pitch=1.25;speechSynthesis.speak(u)}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function nextQuestion(){
+ busy=false;$('feedback').innerHTML='';field.querySelectorAll('.balloon,.burst').forEach(e=>e.remove());
+ let pool=modes[mode].items;target=pool[Math.floor(Math.random()*pool.length)];
+ $('question').textContent=modes[mode].ask(target);$('round').textContent=`${round} / 10`;$('progress').style.width=((round-1)*10)+'%';
+ let choices=shuffle([target,...shuffle(pool.filter(x=>x!==target)).slice(0,5)]);
+ balls=choices;
+ choices.forEach((item,i)=>createBalloon(item,i));
+}
+function createBalloon(item,i){
+ let b=document.createElement('button');b.className='balloon';b.setAttribute('aria-label',item.label);
+ let x=9+(i%3)*41+(Math.random()*9-4),y=25+Math.floor(i/3)*48+(Math.random()*10-5);
+ b.style.left=x+'%';b.style.top=y+'%';b.style.setProperty('--dur',(3.2+Math.random()*2)+'s');
+ b.style.setProperty('--color',item.color);b.style.setProperty('--light',item.light);b.style.setProperty('--shade',item.light);b.style.setProperty('--dark',item.dark);
+ b.innerHTML=`<span class="orb"></span><span class="knot"></span><span class="string"></span><span class="symbol">${item.symbol||''}</span>`;
+ b.addEventListener('click',()=>choose(item,b));field.appendChild(b);
+}
+function choose(item,b){
+ if(busy)return;
+ if(item===target){
+ busy=true;score+=10;correct++;$('score').textContent=score;$('correct').textContent=correct;
+ let r=b.getBoundingClientRect(),fr=field.getBoundingClientRect();
+ let burst=document.createElement('div');burst.className='burst';burst.textContent='✨💥';burst.style.left=(r.left-fr.left+r.width/2-15)+'px';burst.style.top=(r.top-fr.top+r.height/2-15)+'px';field.appendChild(burst);
+ b.remove();pop();setTimeout(clap,120);$('feedback').innerHTML='<span>HEBAT! BENAR SEKALI! 🎉</span>';say('Hebat! Benar sekali!');
+ round++;$('level').textContent=Math.floor((round-1)/10)+1;
+ if(round>10){$('question').textContent='Luar biasa! Kamu menyelesaikan 10 soal!';$('hint').textContent='Tekan Ulang untuk bermain lagi.';$('progress').style.width='100%';setTimeout(()=>{$('feedback').innerHTML='<span>JUARA BALON! 🏆</span>'},500);busy=true;return}
+ setTimeout(nextQuestion,1150);
+ }else{
+ b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');tone(220,.16,'sine',.045);$('hint').textContent='Ayo coba lagi! Kamu pasti bisa!';$('feedback').innerHTML='<span style="font-size:25px">Ayo coba lagi! 😊</span>';setTimeout(()=>$('feedback').innerHTML='',650);
+ }
+}
+function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('active',x.dataset.mode===m));round=1;score=score;correct=correct;$('hint').textContent='Sentuh balon yang benar!';nextQuestion();say('Ayo bermain '+m);}
+$('modes').addEventListener('click',e=>{let btn=e.target.closest('[data-mode]');if(btn)setMode(btn.dataset.mode)});
+$('restartBtn').onclick=()=>{score=0;correct=0;round=1;$('score').textContent=0;$('correct').textContent=0;$('level').textContent=1;$('hint').textContent='Sentuh balon yang benar!';nextQuestion()};
+$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'🔊 Suara':'🔇 Suara';if(!sound&&'speechSynthesis'in window)speechSynthesis.cancel();else tone(600,.1)};
+$('speakBtn').onclick=()=>say($('question').textContent);
+nextQuestion();
+})();
+</script></body></html>
